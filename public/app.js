@@ -3,6 +3,9 @@
 
   const STORAGE_KEY = 'estimador_caixas_state_v1';
   const DESC_STORAGE_KEY = 'estimador_caixas_descriptions_v1';
+  const IS_LOCAL_SERVER =
+    ['localhost', '127.0.0.1'].includes(window.location.hostname) ||
+    /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
 
   const CATEGORY_COLORS = {
     'Armários': '#93c5fd',
@@ -468,6 +471,8 @@
       // Ignore storage quota errors
     }
 
+    if (!IS_LOCAL_SERVER) return;
+
     clearTimeout(saveEstimateTimer);
     saveEstimateTimer = setTimeout(() => {
       fetch('/api/estimate', {
@@ -501,8 +506,20 @@
     descTimers.set(
       id,
       setTimeout(async () => {
+        if (!IS_LOCAL_SERVER) {
+          if (statusEl) {
+            statusEl.textContent = description.trim() ? 'Salvo' : 'A definir depois';
+            statusEl.classList.toggle('saved', Boolean(description.trim()));
+          }
+          renderEntries();
+          if (state.sheetOpen && state.sheetStep === 'pick') {
+            renderPickerGrid();
+          }
+          return;
+        }
+
         try {
-          const res = await fetch(`/api/catalog/${encodeURIComponent(id)}/description`, {
+          await fetch(`/api/catalog/${encodeURIComponent(id)}/description`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ description }),
@@ -511,10 +528,6 @@
             statusEl.textContent = description.trim() ? 'Salvo' : 'A definir depois';
             statusEl.classList.toggle('saved', Boolean(description.trim()));
           }
-          if (!res.ok) {
-            // Kept locally via localStorage even on read-only serverless hosts
-          }
-          // Refresh descriptions shown on active entries and picker
           renderEntries();
           if (state.sheetOpen && state.sheetStep === 'pick') {
             renderPickerGrid();
@@ -1508,20 +1521,26 @@
     bindEvents();
 
     try {
-      const [catRes, estRes, agRes] = await Promise.all([
-        fetch('/api/catalog'),
-        fetch('/api/estimate'),
-        fetch('/api/agencias'),
-      ]);
+      const requests = [
+        fetch('/data/catalog.json', { cache: 'no-cache' }),
+        fetch('/data/agencias.json'),
+      ];
+      if (IS_LOCAL_SERVER) {
+        requests.push(fetch('/api/estimate').catch(() => null));
+      }
 
-      if (catRes.ok) {
+      const [catRes, agRes, estRes] = await Promise.all(requests);
+
+      if (catRes && catRes.ok) {
         const catData = await catRes.json();
-        state.catalog = Array.isArray(catData.items) ? catData.items : [];
+        state.catalog = Array.isArray(catData) ? catData : Array.isArray(catData.items) ? catData.items : [];
         try {
           const localDescs = JSON.parse(localStorage.getItem(DESC_STORAGE_KEY) || '{}');
           for (const item of state.catalog) {
-            if (!item.description && typeof localDescs[item.id] === 'string' && localDescs[item.id].trim()) {
-              item.description = localDescs[item.id];
+            if (Object.prototype.hasOwnProperty.call(localDescs, item.id) && typeof localDescs[item.id] === 'string') {
+              if (!IS_LOCAL_SERVER || (!item.description && localDescs[item.id].trim())) {
+                item.description = localDescs[item.id];
+              }
             }
           }
         } catch {
@@ -1529,13 +1548,13 @@
         }
       }
 
-      if (agRes.ok) {
+      if (agRes && agRes.ok) {
         const agData = await agRes.json();
-        state.agencies = Array.isArray(agData.items) ? agData.items : [];
+        state.agencies = Array.isArray(agData) ? agData : Array.isArray(agData.items) ? agData.items : [];
       }
 
       let loadedFromServer = false;
-      if (estRes.ok) {
+      if (estRes && estRes.ok) {
         const estData = await estRes.json();
         if (
           estData &&
@@ -1560,7 +1579,7 @@
       }
     } catch (err) {
       console.error('Erro ao inicializar:', err);
-      showToast('Não foi possível conectar ao servidor.');
+      showToast('Não foi possível carregar os dados iniciais.');
     }
 
     dom.agencyCgcInput.value = state.selectedAgency

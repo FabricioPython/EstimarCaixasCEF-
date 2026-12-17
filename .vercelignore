@@ -1,0 +1,6 @@
+# Ignora o servidor local e arquivos não necessários no deploy estático da Vercel
+server.js
+data/
+README.md
+.git
+.gitignore

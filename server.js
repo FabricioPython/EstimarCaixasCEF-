@@ -5,17 +5,15 @@ const os = require('os');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
-const IS_VERCEL = Boolean(process.env.VERCEL);
 
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
-const SEED_DATA_DIR = path.join(ROOT_DIR, 'data');
-const RUNTIME_DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'estimador-data') : SEED_DATA_DIR;
+const PUBLIC_DATA_DIR = path.join(PUBLIC_DIR, 'data');
+const LOCAL_DATA_DIR = path.join(ROOT_DIR, 'data');
 
-const CATALOG_SEED_FILE = path.join(SEED_DATA_DIR, 'catalog.json');
-const AGENCIAS_SEED_FILE = path.join(SEED_DATA_DIR, 'agencias.json');
-const CATALOG_RUNTIME_FILE = path.join(RUNTIME_DATA_DIR, 'catalog.json');
-const ESTIMATE_RUNTIME_FILE = path.join(RUNTIME_DATA_DIR, 'estimate.json');
+const CATALOG_FILE = path.join(PUBLIC_DATA_DIR, 'catalog.json');
+const AGENCIAS_FILE = path.join(PUBLIC_DATA_DIR, 'agencias.json');
+const ESTIMATE_FILE = path.join(LOCAL_DATA_DIR, 'estimate.json');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -30,9 +28,9 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
-function ensureRuntimeDir() {
-  if (!fs.existsSync(RUNTIME_DATA_DIR)) {
-    fs.mkdirSync(RUNTIME_DATA_DIR, { recursive: true });
+function ensureDir(dirPath) {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
   }
 }
 
@@ -48,15 +46,8 @@ function readJsonFile(filePath, fallback) {
 }
 
 function writeJsonFile(filePath, data) {
-  ensureRuntimeDir();
+  ensureDir(path.dirname(filePath));
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-}
-
-function readCatalog() {
-  if (IS_VERCEL && fs.existsSync(CATALOG_RUNTIME_FILE)) {
-    return readJsonFile(CATALOG_RUNTIME_FILE, []);
-  }
-  return readJsonFile(CATALOG_SEED_FILE, []);
 }
 
 function sendJson(res, statusCode, payload) {
@@ -70,17 +61,6 @@ function sendJson(res, statusCode, payload) {
 
 function parseBody(req) {
   return new Promise((resolve, reject) => {
-    if (req.body && typeof req.body === 'object') {
-      return resolve(req.body);
-    }
-    if (typeof req.body === 'string') {
-      try {
-        return resolve(req.body ? JSON.parse(req.body) : {});
-      } catch {
-        return reject(new Error('Invalid JSON'));
-      }
-    }
-
     let data = '';
     req.on('data', (chunk) => {
       data += chunk;
@@ -129,19 +109,19 @@ function serveFile(res, filePath, cacheHeader = 'no-cache') {
   });
 }
 
-async function handleRequest(req, res) {
+const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(urlObj.pathname);
 
   // API: GET /api/catalog
   if (req.method === 'GET' && pathname === '/api/catalog') {
-    const catalog = readCatalog();
+    const catalog = readJsonFile(CATALOG_FILE, []);
     return sendJson(res, 200, { items: catalog });
   }
 
   // API: GET /api/agencias
   if (req.method === 'GET' && pathname === '/api/agencias') {
-    const agencias = readJsonFile(AGENCIAS_SEED_FILE, []);
+    const agencias = readJsonFile(AGENCIAS_FILE, []);
     return sendJson(res, 200, { items: agencias });
   }
 
@@ -152,7 +132,7 @@ async function handleRequest(req, res) {
       const id = descMatch[1];
       const body = await parseBody(req);
       const description = typeof body.description === 'string' ? body.description.trim().slice(0, 600) : '';
-      const catalog = readCatalog();
+      const catalog = readJsonFile(CATALOG_FILE, []);
       const idx = catalog.findIndex((item) => item.id === id);
 
       if (idx === -1) {
@@ -160,7 +140,7 @@ async function handleRequest(req, res) {
       }
 
       catalog[idx].description = description;
-      writeJsonFile(CATALOG_RUNTIME_FILE, catalog);
+      writeJsonFile(CATALOG_FILE, catalog);
       return sendJson(res, 200, { item: catalog[idx] });
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
@@ -169,7 +149,7 @@ async function handleRequest(req, res) {
 
   // API: GET /api/estimate
   if (req.method === 'GET' && pathname === '/api/estimate') {
-    const estimate = readJsonFile(ESTIMATE_RUNTIME_FILE, { title: '', agency: null, entries: [], updatedAt: null });
+    const estimate = readJsonFile(ESTIMATE_FILE, { title: '', agency: null, entries: [], updatedAt: null });
     return sendJson(res, 200, estimate);
   }
 
@@ -183,14 +163,14 @@ async function handleRequest(req, res) {
         entries: Array.isArray(body.entries) ? body.entries : [],
         updatedAt: new Date().toISOString(),
       };
-      writeJsonFile(ESTIMATE_RUNTIME_FILE, estimate);
+      writeJsonFile(ESTIMATE_FILE, estimate);
       return sendJson(res, 200, estimate);
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
     }
   }
 
-  // Serve static files from PUBLIC_DIR (including /images/* and /icons/*)
+  // Serve static files from PUBLIC_DIR (HTML, CSS, JS, /images/*, /icons/*, /data/*)
   if (req.method === 'GET') {
     const safeRelative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
     const resolved = path.resolve(PUBLIC_DIR, safeRelative);
@@ -207,7 +187,7 @@ async function handleRequest(req, res) {
 
   res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Método não permitido');
-}
+});
 
 function getLocalNetworkUrls(port) {
   const interfaces = os.networkInterfaces();
@@ -223,19 +203,14 @@ function getLocalNetworkUrls(port) {
   return urls;
 }
 
-if (require.main === module) {
-  const server = http.createServer(handleRequest);
-  server.listen(PORT, HOST, () => {
-    console.log('\n╔══════════════════════════════════════════════════╗');
-    console.log('║        ESTIMADOR DE CAIXAS — SERVIDOR ATIVO      ║');
-    console.log('╚══════════════════════════════════════════════════╝');
-    console.log(`  Computador: http://localhost:${PORT}`);
-    const networkUrls = getLocalNetworkUrls(PORT);
-    if (networkUrls.length > 0) {
-      networkUrls.forEach((u) => console.log(`  Celular (Wi-Fi): ${u}`));
-    }
-    console.log('  Pressione Ctrl+C para encerrar.\n');
-  });
-}
-
-module.exports = handleRequest;
+server.listen(PORT, HOST, () => {
+  console.log('\n╔══════════════════════════════════════════════════╗');
+  console.log('║        ESTIMADOR DE CAIXAS — SERVIDOR ATIVO      ║');
+  console.log('╚══════════════════════════════════════════════════╝');
+  console.log(`  Computador: http://localhost:${PORT}`);
+  const networkUrls = getLocalNetworkUrls(PORT);
+  if (networkUrls.length > 0) {
+    networkUrls.forEach((u) => console.log(`  Celular (Wi-Fi): ${u}`));
+  }
+  console.log('  Pressione Ctrl+C para encerrar.\n');
+});
