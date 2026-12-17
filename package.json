@@ -1,0 +1,13 @@
+{
+  "name": "estimador-de-caixas",
+  "version": "1.0.0",
+  "description": "Estimador visual de caixas para transporte e arquivamento de documentos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

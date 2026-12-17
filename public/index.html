@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Estimador de Caixas — Documentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Estimador de Caixas</h1>
+          <p class="brand-subtitle">Cálculo rápido para coleta de documentos</p>
+        </div>
+      </div>
+
+      <nav class="segmented-tabs" role="tablist" aria-label="Visualização">
+        <button class="seg-tab active" data-tab="estimate" role="tab" aria-selected="true" id="tabBtnEstimate">
+          <span>Estimativa</span>
+          <span class="seg-badge" id="tabEstimateCount">0</span>
+        </button>
+        <button class="seg-tab" data-tab="catalog" role="tab" aria-selected="false" id="tabBtnCatalog">
+          <span>Catálogo</span>
+          <span class="seg-badge" id="tabCatalogCount">8</span>
+        </button>
+        <div class="seg-indicator" id="segIndicator" aria-hidden="true"></div>
+      </nav>
+    </header>
+
+    <!-- Main View: Estimativa -->
+    <main id="viewEstimate" class="view-panel active" role="tabpanel" aria-labelledby="tabBtnEstimate">
+      <!-- Hero Summary Card -->
+      <section class="hero-card" aria-label="Resumo total de caixas">
+        <div class="hero-top">
+          <div class="agency-search-wrap" id="agencySearchWrap">
+            <div class="project-name-wrap">
+              <svg class="project-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input
+                type="search"
+                id="agencyCgcInput"
+                class="project-name-input"
+                placeholder="Digite o CGC (ex: 231) ou nome da agência..."
+                maxlength="120"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Buscar agência por CGC ou nome"
+                aria-autocomplete="list"
+                aria-controls="agencyDropdown"
+              >
+              <button type="button" class="agency-clear-btn" id="btnClearAgency" hidden aria-label="Limpar busca de agência" title="Limpar">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="agency-dropdown" id="agencyDropdown" role="listbox" hidden></div>
+          </div>
+
+          <div class="hero-actions-mini">
+            <button class="icon-pill" id="btnCopySummary" title="Copiar resumo para WhatsApp" aria-label="Copiar resumo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span>Copiar</span>
+            </button>
+            <button class="icon-pill" id="btnPrintSummary" title="Imprimir resumo" aria-label="Imprimir resumo">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect width="12" height="8" x="6" y="14"/>
+              </svg>
+            </button>
+            <button class="icon-pill icon-pill-danger" id="btnClearAll" title="Limpar estimativa" aria-label="Limpar estimativa">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Agency Info Card -->
+        <div class="agency-result-card" id="agencyResultCard" hidden>
+          <div class="agency-result-main">
+            <div class="agency-result-head">
+              <span class="agency-cgc-badge" id="agencyResultCgc">CGC —</span>
+              <strong class="agency-result-name" id="agencyResultName"></strong>
+            </div>
+            <div class="agency-result-address">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span id="agencyResultAddress"></span>
+            </div>
+          </div>
+          <button type="button" class="agency-remove-btn" id="btnRemoveAgency" title="Trocar agência" aria-label="Remover agência selecionada">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-metric">
+            <span class="hero-label">Total de caixas para levar</span>
+            <div class="hero-number-row">
+              <div class="hero-primary-metric">
+                <span class="hero-number" id="heroTotalBoxes">0</span>
+                <span class="hero-unit" id="heroTotalUnit">caixas</span>
+              </div>
+              <div class="hero-metric-divider" aria-hidden="true"></div>
+              <div class="hero-fardos-metric" title="Fardos de 20 caixas (arredondado para cima)">
+                <div class="hero-fardos-top">
+                  <span class="hero-fardos-number" id="heroTotalFardos">0</span>
+                  <span class="hero-fardos-unit" id="heroFardosUnit">fardos</span>
+                </div>
+                <span class="hero-fardos-sub">pacotes de 20 cx</span>
+              </div>
+            </div>
+            <p class="hero-exact-note" id="heroExactNote" hidden></p>
+          </div>
+
+          <div class="hero-stats-grid">
+            <div class="stat-chip">
+              <span class="stat-val" id="statUnitsCount">0</span>
+              <span class="stat-lbl">Unidades</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-val" id="statTypesCount">0</span>
+              <span class="stat-lbl">Tipos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-breakdown" id="heroBreakdown" hidden>
+          <div class="breakdown-bar" id="breakdownBar" aria-hidden="true"></div>
+          <div class="breakdown-legend" id="breakdownLegend"></div>
+        </div>
+      </section>
+
+      <!-- Desktop/Inline Add CTA Bar -->
+      <div class="section-bar">
+        <div>
+          <h2 class="section-title">Objetos adicionados</h2>
+          <p class="section-sub" id="listSubtitle">Toque em um porcentual no card para ajustar na hora</p>
+        </div>
+        <button class="btn-primary btn-add-inline" id="btnAddObjectMain">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          <span>Adicionar Objeto</span>
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <section class="empty-state" id="emptyState">
+        <div class="empty-visual-strip" id="emptyPreviewStrip" aria-hidden="true"></div>
+        <h3>Nenhum objeto na estimativa ainda</h3>
+        <p>Adicione armários, gaveteiros, estantes ou caixas box e selecione o nível de ocupação para calcular quantas caixas levar.</p>
+        <button class="btn-primary btn-lg pulse-glow" id="btnAddObjectEmpty">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          <span>Adicionar Objeto</span>
+        </button>
+      </section>
+
+      <!-- Active Items List -->
+      <section class="entries-list" id="entriesList" aria-label="Lista de objetos da estimativa"></section>
+    </main>
+
+    <!-- Secondary View: Catálogo & Descrições -->
+    <section id="viewCatalog" class="view-panel" role="tabpanel" aria-labelledby="tabBtnCatalog" hidden>
+      <div class="catalog-intro">
+        <div>
+          <h2 class="section-title">Catálogo de Objetos &amp; Descrições</h2>
+          <p class="section-sub">Visualize fotos, tabelas de conversão e preencha a descrição de cada objeto (salvo automaticamente).</p>
+        </div>
+      </div>
+      <div class="catalog-cards-grid" id="catalogFullGrid"></div>
+    </section>
+  </div>
+
+  <!-- Mobile Sticky Bottom Dock -->
+  <div class="mobile-dock" id="mobileDock">
+    <div class="dock-summary">
+      <span class="dock-label">Levar</span>
+      <div class="dock-value-wrap">
+        <strong class="dock-value" id="dockTotalBoxes">0</strong>
+        <span class="dock-unit" id="dockTotalUnit">cx</span>
+        <span class="dock-fardos" id="dockTotalFardos">· 0 fardos</span>
+      </div>
+    </div>
+    <button class="btn-primary dock-add-btn" id="btnAddObjectDock">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14"/>
+        <path d="M12 5v14"/>
+      </svg>
+      <span>Adicionar Objeto</span>
+    </button>
+  </div>
+
+  <!-- Add Object Bottom Sheet / Modal -->
+  <div class="sheet-overlay" id="addSheetOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="addSheet">
+      <div class="sheet-handle-bar" aria-hidden="true"><span></span></div>
+
+      <div class="sheet-header">
+        <div class="sheet-header-left">
+          <button class="sheet-back-btn" id="sheetBackBtn" hidden aria-label="Voltar para lista de objetos">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+          <div>
+            <h2 class="sheet-title" id="sheetTitle">Adicionar Objeto</h2>
+            <p class="sheet-subtitle" id="sheetSubtitle">Passo 1 de 2 — Escolha o tipo de móvel ou caixa</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" id="sheetCloseBtn" aria-label="Fechar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Step 1: Object Picker -->
+      <div class="sheet-body" id="sheetStepPick">
+        <div class="category-pills" id="categoryFilterPills" role="group" aria-label="Filtrar por categoria"></div>
+        <div class="picker-grid" id="pickerGrid"></div>
+      </div>
+
+      <!-- Step 2: Percentage / Box Quantity Configurator -->
+      <div class="sheet-body" id="sheetStepConfig" hidden>
+        <div class="config-preview-card">
+          <button type="button" class="config-img-wrap" id="configZoomTrigger" title="Ampliar imagem">
+            <img id="configObjImg" src="" alt="">
+            <span class="zoom-badge" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>
+              </svg>
+            </span>
+          </button>
+          <div class="config-meta">
+            <span class="config-cat-pill" id="configObjCat"></span>
+            <h3 class="config-obj-name" id="configObjName"></h3>
+            <p class="config-obj-desc" id="configObjDesc"></p>
+          </div>
+        </div>
+
+        <!-- Percentage Mode Selector -->
+        <div class="config-block" id="configPercentBlock">
+          <div class="config-block-head">
+            <span class="config-block-label">Quão cheio está o objeto?</span>
+            <span class="config-block-hint">Toque no porcentual</span>
+          </div>
+          <div class="percent-grid" id="configPercentGrid"></div>
+        </div>
+
+        <!-- Quantity Mode Selector (Caixas Box / Margem de segurança) -->
+        <div class="config-block" id="configDivideBlock" hidden>
+          <div class="config-block-head">
+            <span class="config-block-label" id="qtyBlockLabel">Quantidade de Caixas Box</span>
+            <span class="config-block-hint" id="qtyBlockHint">Regra: sempre divide por 2</span>
+          </div>
+          <div class="box-counter-card">
+            <div class="stepper-lg">
+              <button type="button" class="stepper-btn" id="boxQtyMinus" aria-label="Diminuir">−</button>
+              <input type="number" id="boxQtyInput" class="stepper-input" min="1" max="9999" value="2" inputmode="numeric" aria-label="Quantidade">
+              <button type="button" class="stepper-btn" id="boxQtyPlus" aria-label="Aumentar">+</button>
+            </div>
+            <div class="quick-chips" id="qtyQuickChips">
+              <button type="button" class="q-chip" data-add-box="2">+2</button>
+              <button type="button" class="q-chip" data-add-box="4">+4</button>
+              <button type="button" class="q-chip" data-add-box="6">+6</button>
+              <button type="button" class="q-chip" data-add-box="10">+10</button>
+            </div>
+            <div class="divide-formula" id="divideFormulaPreview">
+              <span>2 Caixas Box</span>
+              <span class="formula-op">÷ 2 =</span>
+              <strong>1 caixa</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Units Multiplier (for percentage objects) -->
+        <div class="config-row-inline" id="configUnitsRow">
+          <div>
+            <span class="config-block-label">Quantidade de unidades iguais</span>
+            <span class="config-block-hint">Ex.: 2 armários com a mesma ocupação</span>
+          </div>
+          <div class="stepper-sm">
+            <button type="button" class="stepper-btn-sm" id="unitQtyMinus" aria-label="Diminuir unidades">−</button>
+            <span class="stepper-val-sm" id="unitQtyDisplay">1</span>
+            <button type="button" class="stepper-btn-sm" id="unitQtyPlus" aria-label="Aumentar unidades">+</button>
+          </div>
+        </div>
+
+        <!-- Object Description / Note field -->
+        <div class="config-block">
+          <div class="config-block-head">
+            <label class="config-block-label" for="configCatalogDescInput">Descrição do objeto (catálogo)</label>
+            <span class="config-block-hint">Salva para todos os usos</span>
+          </div>
+          <textarea
+            id="configCatalogDescInput"
+            class="field-textarea"
+            rows="2"
+            placeholder="Espaço reservado para a descrição padrão deste objeto (você pode preencher agora ou depois)..."
+            maxlength="600"
+          ></textarea>
+        </div>
+
+        <div class="config-block">
+          <div class="config-block-head">
+            <label class="config-block-label" for="configItemNoteInput">Identificação / local (opcional)</label>
+            <span class="config-block-hint">Apenas neste item</span>
+          </div>
+          <input
+            type="text"
+            id="configItemNoteInput"
+            class="field-input"
+            placeholder="Ex.: Sala 102, Setor Financeiro, Corredor B..."
+            maxlength="120"
+          >
+        </div>
+
+        <div class="sheet-footer-actions">
+          <button type="button" class="btn-secondary" id="btnAddAndContinue">
+            <span>+ Salvar e outro</span>
+          </button>
+          <button type="button" class="btn-primary btn-confirm-add" id="btnConfirmAdd">
+            <span id="btnConfirmAddText">Adicionar (+15 caixas)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="lightbox-overlay" id="lightboxOverlay" aria-hidden="true">
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <button class="lightbox-close" id="lightboxClose" aria-label="Fechar imagem">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+      <div class="lightbox-img-stage">
+        <img id="lightboxImg" src="" alt="">
+      </div>
+      <div class="lightbox-caption">
+        <h3 id="lightboxTitle"></h3>
+        <p id="lightboxDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog (Clear All) -->
+  <div class="dialog-overlay" id="confirmClearOverlay" aria-hidden="true">
+    <div class="dialog-card" role="alertdialog" aria-modal="true" aria-labelledby="dialogClearTitle">
+      <h3 id="dialogClearTitle">Limpar toda a estimativa?</h3>
+      <p>Todos os objetos adicionados nesta lista serão removidos. As descrições salvas no catálogo continuarão intactas.</p>
+      <div class="dialog-actions">
+        <button class="btn-secondary" id="btnCancelClear">Cancelar</button>
+        <button class="btn-danger" id="btnConfirmClear">Sim, limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" fill="none">
+  <defs>
+    <linearGradient id="topFace" x1="120" y1="28" x2="120" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="leftFace" x1="48" y1="68" x2="120" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="rightFace" x1="120" y1="68" x2="192" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="tape" x1="88" y1="45" x2="154" y2="95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#BFDBFE"/>
+    </linearGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft studio ground shadow -->
+  <ellipse cx="120" cy="172" rx="74" ry="15" fill="url(#floorShadow)"/>
+
+  <!-- Isometric Box -->
+  <!-- Top face -->
+  <path d="M120 30L192 66L120 102L48 66L120 30Z" fill="url(#topFace)"/>
+  <!-- Left face -->
+  <path d="M48 66L120 102V168L48 132V66Z" fill="url(#leftFace)"/>
+  <!-- Right face -->
+  <path d="M192 66L120 102V168L192 132V66Z" fill="url(#rightFace)"/>
+
+  <!-- Packing tape across top & front -->
+  <path d="M84 48L102 39L174 75L156 84L84 48Z" fill="url(#tape)" opacity="0.92"/>
+  <path d="M156 84L174 75V106L156 115V84Z" fill="#DBEAFE" opacity="0.9"/>
+
+  <!-- Subtle edge highlights -->
+  <path d="M120 30L192 66L120 102L48 66L120 30Z" stroke="#93C5FD" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M120 102V168" stroke="#60A5FA" stroke-width="1.4" opacity="0.7"/>
+
+  <!-- Clean white label on left face -->
+  <path d="M64 102L96 118V140L64 124V102Z" fill="#FFFFFF" opacity="0.92"/>
+  <path d="M70 111L89 120.5" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M70 118L84 125" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Small +20 badge -->
+  <g transform="translate(152, 24)">
+    <rect x="0" y="0" width="52" height="28" rx="14" fill="#0F172A"/>
+    <text x="26" y="18.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800">+20</text>
+  </g>
+</svg>
