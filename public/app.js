@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'estimador_caixas_state_v1';
+  const DESC_STORAGE_KEY = 'estimador_caixas_descriptions_v1';
 
   const CATEGORY_COLORS = {
     'Armários': '#93c5fd',
@@ -483,6 +484,14 @@
     if (!item) return;
     item.description = description;
 
+    try {
+      const savedMap = JSON.parse(localStorage.getItem(DESC_STORAGE_KEY) || '{}');
+      savedMap[id] = description;
+      localStorage.setItem(DESC_STORAGE_KEY, JSON.stringify(savedMap));
+    } catch {
+      // Ignore storage errors
+    }
+
     if (statusEl) {
       statusEl.textContent = 'Salvando...';
       statusEl.classList.remove('saved');
@@ -498,9 +507,12 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ description }),
           });
-          if (res.ok && statusEl) {
+          if (statusEl) {
             statusEl.textContent = description.trim() ? 'Salvo' : 'A definir depois';
             statusEl.classList.toggle('saved', Boolean(description.trim()));
+          }
+          if (!res.ok) {
+            // Kept locally via localStorage even on read-only serverless hosts
           }
           // Refresh descriptions shown on active entries and picker
           renderEntries();
@@ -508,7 +520,10 @@
             renderPickerGrid();
           }
         } catch {
-          if (statusEl) statusEl.textContent = 'Erro ao salvar';
+          if (statusEl) {
+            statusEl.textContent = description.trim() ? 'Salvo localmente' : 'A definir depois';
+            statusEl.classList.toggle('saved', Boolean(description.trim()));
+          }
         }
       }, 360)
     );
@@ -1502,6 +1517,16 @@
       if (catRes.ok) {
         const catData = await catRes.json();
         state.catalog = Array.isArray(catData.items) ? catData.items : [];
+        try {
+          const localDescs = JSON.parse(localStorage.getItem(DESC_STORAGE_KEY) || '{}');
+          for (const item of state.catalog) {
+            if (!item.description && typeof localDescs[item.id] === 'string' && localDescs[item.id].trim()) {
+              item.description = localDescs[item.id];
+            }
+          }
+        } catch {
+          // Ignore malformed local cache
+        }
       }
 
       if (agRes.ok) {

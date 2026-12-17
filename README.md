@@ -51,10 +51,12 @@ Aplicação web **mobile-first** desenvolvida em **Node.js puro** (sem dependên
 
 ```text
 Estimador/
-├── server.js                          # Servidor HTTP Node.js + APIs REST + entrega de imagens
+├── server.js                          # Servidor HTTP Node.js + APIs REST (execução local)
+├── vercel.json                        # Configuração de deploy na Vercel (CDN public/ + /api/*)
 ├── package.json                       # Scripts e metadados do projeto
 ├── README.md                          # Documentação do projeto
-├── *.jpeg                             # Fotos originais dos 8 móveis/caixas (servidas via /images/)
+├── api/
+│   └── index.js                       # Entrypoint serverless da API na Vercel
 ├── data/
 │   ├── catalog.json                   # Catálogo de objetos, regras de caixas e descrições salvas
 │   ├── agencias.json                  # Base de 231 agências (CGC, Nome, Logradouro, Município, UF...)
@@ -63,6 +65,7 @@ Estimador/
     ├── index.html                     # Estrutura HTML semântica e acessível
     ├── styles.css                     # Estilos mobile-first, efeitos, animações e modo impressão
     ├── app.js                         # Lógica de cálculo, busca por CGC, UI e sincronização API
+    ├── images/                        # Fotos dos 8 móveis e caixas (servidas direto em /images/)
     └── icons/
         └── margem-seguranca.svg       # Ícone vetorial 3D de caixa (+20) para Margem de segurança
 ```

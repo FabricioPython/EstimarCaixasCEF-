@@ -3,181 +3,103 @@
     "id": "armario-trilho",
     "name": "Armário de trilho",
     "category": "Armários",
-    "image": "Armario de trilho.jpeg",
+    "image": "/images/armario-trilho.jpeg",
     "mode": "percentage",
     "description": "",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 15
-      },
-      {
-        "level": 75,
-        "boxes": 9
-      },
-      {
-        "level": 50,
-        "boxes": 6
-      },
-      {
-        "level": 25,
-        "boxes": 3
-      }
+      { "level": 100, "boxes": 15 },
+      { "level": 75, "boxes": 9 },
+      { "level": 50, "boxes": 6 },
+      { "level": 25, "boxes": 3 }
     ]
   },
   {
     "id": "armario-nicho",
     "name": "Armário de nicho",
     "category": "Armários",
-    "image": "armario de duas portas de nicho.jpeg",
+    "image": "/images/armario-nicho.jpeg",
     "mode": "percentage",
     "description": "",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 12
-      },
-      {
-        "level": 75,
-        "boxes": 9
-      },
-      {
-        "level": 50,
-        "boxes": 6
-      },
-      {
-        "level": 25,
-        "boxes": 3
-      }
+      { "level": 100, "boxes": 12 },
+      { "level": 75, "boxes": 9 },
+      { "level": 50, "boxes": 6 },
+      { "level": 25, "boxes": 3 }
     ]
   },
   {
     "id": "armario-pequeno",
     "name": "Armário pequeno",
     "category": "Armários",
-    "image": "Armario Pequeno duas portas.jpeg",
+    "image": "/images/armario-pequeno.jpeg",
     "mode": "percentage",
     "description": "",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 6
-      },
-      {
-        "level": 50,
-        "boxes": 3
-      }
+      { "level": 100, "boxes": 6 },
+      { "level": 50, "boxes": 3 }
     ]
   },
   {
     "id": "armario-faa",
     "name": "Armário de FAA",
     "category": "Armários",
-    "image": "Armario de FAA.jpeg",
+    "image": "/images/armario-faa.jpeg",
     "mode": "percentage",
     "description": "",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 10
-      },
-      {
-        "level": 75,
-        "boxes": 7
-      },
-      {
-        "level": 50,
-        "boxes": 5
-      },
-      {
-        "level": 25,
-        "boxes": 2
-      }
+      { "level": 100, "boxes": 10 },
+      { "level": 75, "boxes": 7 },
+      { "level": 50, "boxes": 5 },
+      { "level": 25, "boxes": 2 }
     ]
   },
   {
     "id": "gaveteiro-4",
     "name": "Gaveteiro 4 gavetas",
     "category": "Gaveteiros",
-    "image": "gaveteiro 4 gavetas.jpeg",
+    "image": "/images/gaveteiro-4-gavetas.jpeg",
     "mode": "percentage",
     "description": "",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 12
-      },
-      {
-        "level": 75,
-        "boxes": 9
-      },
-      {
-        "level": 50,
-        "boxes": 6
-      },
-      {
-        "level": 25,
-        "boxes": 3
-      }
+      { "level": 100, "boxes": 12 },
+      { "level": 75, "boxes": 9 },
+      { "level": 50, "boxes": 6 },
+      { "level": 25, "boxes": 3 }
     ]
   },
   {
     "id": "gaveteiro-6",
     "name": "Gaveteiro 6 gavetas",
     "category": "Gaveteiros",
-    "image": "gaveteiro 6 gavetas.jpeg",
+    "image": "/images/gaveteiro-6-gavetas.jpeg",
     "mode": "percentage",
     "description": "Somente Fichas autografo",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 12
-      },
-      {
-        "level": 75,
-        "boxes": 9
-      },
-      {
-        "level": 50,
-        "boxes": 6
-      },
-      {
-        "level": 25,
-        "boxes": 3
-      }
+      { "level": 100, "boxes": 12 },
+      { "level": 75, "boxes": 9 },
+      { "level": 50, "boxes": 6 },
+      { "level": 25, "boxes": 3 }
     ]
   },
   {
     "id": "estante-caixas",
     "name": "Estantes com caixas",
     "category": "Estantes",
-    "image": "estante de aco.jpeg",
+    "image": "/images/estante-aco.jpeg",
     "mode": "percentage",
     "description": "",
     "percentages": [
-      {
-        "level": 100,
-        "boxes": 15
-      },
-      {
-        "level": 75,
-        "boxes": 12
-      },
-      {
-        "level": 50,
-        "boxes": 7
-      },
-      {
-        "level": 25,
-        "boxes": 4
-      }
+      { "level": 100, "boxes": 15 },
+      { "level": 75, "boxes": 12 },
+      { "level": 50, "boxes": 7 },
+      { "level": 25, "boxes": 4 }
     ]
   },
   {
     "id": "caixas-box",
     "name": "Caixas Box",
     "category": "Caixas",
-    "image": "caixa box.jpeg",
+    "image": "/images/caixa-box.jpeg",
     "mode": "divide",
     "divisor": 2,
     "description": "Documentos de consignado varias operações",
